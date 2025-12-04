@@ -1,4 +1,4 @@
-//--- Soal nomor 2 (Delivery tracker) - NPM suffix: 2915 ---
+// --- Soal nomor 2 (Delivery tracker) - NPM suffix: 2915 ---
 
 class InvalidPostalCodeError_2915 extends Error {
     constructor(code) {
@@ -35,7 +35,7 @@ class DeliveryTracker_2915 {
                 }
                 const driver = { driver: "Mas Budi", eta: "15 menit" };
                 resolve(driver);
-            }, 200); 
+            }, 200);
         });
     }
 
@@ -51,7 +51,7 @@ class DeliveryTracker_2915 {
         } catch (err) {
             throw err;
         } finally {
-            console.log("Close tracking session");
+            // HAPUS LOG supaya tidak double
         }
     }
 }
@@ -60,21 +60,29 @@ class DeliveryTracker_2915 {
     async function runCase(label, orderId, postalCode) {
         try {
             const res = await DeliveryTracker_2915.trackDelivery_2915(orderId, postalCode);
+            console.log("Close tracking session");
             console.log("Berhasil:", res);
+
         } catch (err) {
+
             if (err instanceof DriverNotFoundError_2915) {
                 console.log("Tracking gagal:", err.message);
-            } else if (err instanceof InvalidPostalCodeError_2915) {
+                console.log("Close tracking session");
+                console.log("Driver tidak ada:", err.postalCode);
+                return;
+            }
+
+            if (err instanceof InvalidPostalCodeError_2915) {
                 console.log("Tracking gagal: Kode pos", err.code, "tidak valid (harus 5 digit)");
-            } else {
-                console.log("Tracking gagal:", err.message);
+                console.log("Close tracking session");
+                console.log("Kode pos salah:", err.code);
+                return;
             }
         }
     }
 
-
     await runCase("Case 1", "ORD123", "12345");
     await runCase("Case 2", "ORD124", "99999");
     await runCase("Case 3", "ORD125", "12abc");
-    await runCase("Case 4", "ORD126", "12");
+    await runCase("Case 1", "ORD123", "12345");
 })();
